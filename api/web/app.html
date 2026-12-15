@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brindle — app</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; background: #f4f7fa; color: #15232e; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px; }
+  h1 { color: #0f3d5c; }
+  section { background: #fff; border: 1px solid #dde6ee; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  label { display: block; font-size: 13px; margin: 8px 0 2px; color: #42505c; }
+  input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #c6d2dc; border-radius: 6px; }
+  button { background: #1b7fb8; color: #fff; border: 0; padding: 9px 16px; border-radius: 6px; margin-top: 10px; cursor: pointer; }
+  pre { background: #0f1b24; color: #d7e6f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  .row { display: flex; gap: 10px; } .row > div { flex: 1; }
+  .muted { color: #5a6b78; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Brindle app</h1>
+  <p class="muted">Fictional demo bank. Sign up with any email; data resets on restart.</p>
+
+  <section id="signup">
+    <h3>Sign up</h3>
+    <label>Email</label><input id="su_email" placeholder="you@example.com">
+    <label>Display name</label><input id="su_name" placeholder="Your name">
+    <label>Password</label><input id="su_pw" type="password">
+    <button onclick="signup()">Create account</button>
+  </section>
+
+  <section id="login">
+    <h3>Log in</h3>
+    <label>Email</label><input id="li_email">
+    <label>Password</label><input id="li_pw" type="password">
+    <button onclick="login()">Log in</button>
+  </section>
+
+  <section>
+    <h3>My accounts</h3>
+    <button onclick="me()">Who am I</button>
+    <button onclick="accounts()">List accounts</button>
+  </section>
+
+  <section id="transfer">
+    <h3>Send money</h3>
+    <div class="row">
+      <div><label>From account id</label><input id="t_from"></div>
+      <div><label>To account id</label><input id="t_to"></div>
+      <div><label>Amount (cents)</label><input id="t_amt"></div>
+    </div>
+    <label>Note</label><input id="t_note">
+    <button onclick="transfer()">Transfer</button>
+  </section>
+
+  <section id="search">
+    <h3>Search transactions</h3>
+    <label>Query</label><input id="s_q" placeholder="coffee">
+    <button onclick="search()">Search</button>
+  </section>
+
+  <section id="cards">
+    <h3>Cards</h3>
+    <button onclick="cards()">List cards</button>
+  </section>
+
+  <section>
+    <h3>Response</h3>
+    <pre id="out">—</pre>
+  </section>
+</div>
+<script>
+let token = localStorage.getItem("brindle_token") || "";
+function show(x){ document.getElementById("out").textContent = JSON.stringify(x, null, 2); }
+async function api(method, path, body){
+  const h = {"Content-Type":"application/json"};
+  if (token) h["Authorization"] = "Bearer " + token;
+  const r = await fetch(path, {method, headers:h, body: body?JSON.stringify(body):undefined});
+  const j = await r.json().catch(()=>({}));
+  if (j.token){ token = j.token; localStorage.setItem("brindle_token", token); }
+  show(j); return j;
+}
+function v(id){ return document.getElementById(id).value; }
+const signup = () => api("POST","/api/signup",{email:v("su_email"),display_name:v("su_name"),password:v("su_pw")});
+const login  = () => api("POST","/api/login",{email:v("li_email"),password:v("li_pw")});
+const me     = () => api("GET","/api/me");
+const accounts = () => api("GET","/api/accounts");
+const transfer = () => api("POST","/api/transfers",{from_account_id:+v("t_from"),to_account_id:+v("t_to"),amount:+v("t_amt"),note:v("t_note")});
+const search = () => api("GET","/api/transactions/search?q="+encodeURIComponent(v("s_q")));
+const cards  = () => api("GET","/api/cards");
+</script>
+</body>
+</html>

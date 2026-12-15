@@ -1,0 +1,21 @@
+Brindle demo project
+====================
+
+This repository is original work by Backreach for internal security-testing
+demos, released under the MIT License (see LICENSE).
+
+Third-party components
+----------------------
+
+- contracts/lib/forge-std — Forge Standard Library, vendored unmodified for the
+  Foundry test harness. Dual-licensed MIT / Apache-2.0; see
+  contracts/lib/forge-std/LICENSE-MIT and LICENSE-APACHE.
+
+The Go backend uses the following modules, fetched via the Go module system and
+not vendored here (see api/go.mod / api/go.sum):
+
+- modernc.org/sqlite — pure-Go SQLite driver (BSD-3-Clause).
+- golang.org/x/crypto — bcrypt password hashing (BSD-3-Clause).
+
+The backend's structure was informed by conventional Go HTTP service layouts,
+including techschool/simplebank (MIT); no code was copied from it.

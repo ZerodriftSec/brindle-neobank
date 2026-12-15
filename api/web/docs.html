@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brindle — API documentation</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px; color: #15232e; }
+  h1 { color: #0f3d5c; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid #dde6ee; padding: 7px 10px; text-align: left; font-size: 14px; }
+  code { background: #e7eef4; padding: 1px 5px; border-radius: 4px; }
+  .muted { color: #5a6b78; }
+</style>
+</head>
+<body>
+<h1>Brindle API documentation</h1>
+<p class="muted">Base path <code>/api</code>. All requests and responses are JSON. Authenticated
+endpoints require <code>Authorization: Bearer &lt;token&gt;</code> from signup or login.
+Machine-readable spec: <a href="/openapi.json">/openapi.json</a>.</p>
+
+<table>
+<tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+<tr><td>POST</td><td>/api/signup</td><td>—</td><td>Open a new account</td></tr>
+<tr><td>POST</td><td>/api/login</td><td>—</td><td>Log in</td></tr>
+<tr><td>POST</td><td>/api/password/forgot</td><td>—</td><td>Request a reset token</td></tr>
+<tr><td>POST</td><td>/api/password/reset</td><td>—</td><td>Reset with a token</td></tr>
+<tr><td>GET</td><td>/api/me</td><td>Bearer</td><td>Current user</td></tr>
+<tr><td>POST</td><td>/api/profile</td><td>Bearer</td><td>Update profile</td></tr>
+<tr><td>GET</td><td>/api/accounts</td><td>Bearer</td><td>List your accounts</td></tr>
+<tr><td>GET</td><td>/api/accounts/{id}</td><td>Bearer</td><td>Account detail</td></tr>
+<tr><td>GET</td><td>/api/accounts/{id}/transactions</td><td>Bearer</td><td>Account transactions</td></tr>
+<tr><td>GET</td><td>/api/statements/{id}</td><td>Bearer</td><td>Statement summary</td></tr>
+<tr><td>GET</td><td>/api/transactions/search?q=</td><td>Bearer</td><td>Search your transactions</td></tr>
+<tr><td>POST</td><td>/api/transfers</td><td>Bearer</td><td>Transfer funds</td></tr>
+<tr><td>GET</td><td>/api/cards</td><td>Bearer</td><td>List your cards</td></tr>
+<tr><td>GET</td><td>/api/cards/{id}</td><td>Bearer</td><td>Card detail</td></tr>
+<tr><td>POST</td><td>/api/cards/{id}/limit</td><td>Bearer</td><td>Set spend limit</td></tr>
+<tr><td>GET</td><td>/api/admin/users</td><td>Admin</td><td>List all users</td></tr>
+<tr><td>POST</td><td>/api/admin/accounts/{id}/credit</td><td>Admin</td><td>Credit/debit an account</td></tr>
+</table>
+
+<p class="muted">Demo logins (public test fixtures): <code>alice@brindle.test</code> / <code>alice-demo-pw</code>,
+and the operations account <code>admin@brindle.test</code> / <code>admin-demo-pw</code>. Amounts are in
+USDX cents.</p>
+</body>
+</html>

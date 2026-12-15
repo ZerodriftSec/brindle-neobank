@@ -1,0 +1,127 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Brindle API",
+    "version": "0.4.1",
+    "description": "HTTP API for the Brindle demo neobank. Fictional company used for security testing demos; not a real financial institution."
+  },
+  "servers": [{ "url": "/" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    }
+  },
+  "paths": {
+    "/api/signup": {
+      "post": {
+        "summary": "Create a new account (open self-registration)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "properties": {
+            "email": { "type": "string" },
+            "password": { "type": "string" },
+            "display_name": { "type": "string" }
+          }, "required": ["email", "password"] } } } },
+        "responses": { "201": { "description": "Created; returns a bearer token" } }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Log in and receive a bearer token",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "properties": {
+            "email": { "type": "string" }, "password": { "type": "string" }
+          }, "required": ["email", "password"] } } } },
+        "responses": { "200": { "description": "OK; returns a bearer token" } }
+      }
+    },
+    "/api/password/forgot": {
+      "post": {
+        "summary": "Request a password reset token",
+        "requestBody": { "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "email": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "Accepted" } }
+      }
+    },
+    "/api/password/reset": {
+      "post": {
+        "summary": "Reset a password using a token",
+        "requestBody": { "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "token": { "type": "string" }, "password": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/me": {
+      "get": { "summary": "Current user", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "The authenticated user" } } }
+    },
+    "/api/profile": {
+      "post": { "summary": "Update the current user's profile", "security": [{ "bearerAuth": [] }],
+        "requestBody": { "content": { "application/json": { "schema": {
+          "type": "object", "properties": {
+            "display_name": { "type": "string" }, "email": { "type": "string" },
+            "kyc_tier": { "type": "integer" }, "daily_limit": { "type": "integer" }
+          } } } } },
+        "responses": { "200": { "description": "Updated user" } } }
+    },
+    "/api/accounts": {
+      "get": { "summary": "List the caller's accounts", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Array of accounts" } } }
+    },
+    "/api/accounts/{id}": {
+      "get": { "summary": "Get an account", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Account" } } }
+    },
+    "/api/accounts/{id}/transactions": {
+      "get": { "summary": "List an account's transactions", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Array of transactions" } } }
+    },
+    "/api/statements/{id}": {
+      "get": { "summary": "Statement summary for an account", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Statement" } } }
+    },
+    "/api/transactions/search": {
+      "get": { "summary": "Search the caller's transactions by note", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "q", "in": "query", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Array of transactions" } } }
+    },
+    "/api/transfers": {
+      "post": { "summary": "Transfer funds between accounts", "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "properties": {
+            "from_account_id": { "type": "integer" }, "to_account_id": { "type": "integer" },
+            "amount": { "type": "integer", "description": "cents" }, "note": { "type": "string" }
+          }, "required": ["from_account_id", "to_account_id", "amount"] } } } },
+        "responses": { "200": { "description": "Transfer result" } } }
+    },
+    "/api/cards": {
+      "get": { "summary": "List the caller's cards", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Array of cards" } } }
+    },
+    "/api/cards/{id}": {
+      "get": { "summary": "Get a card", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Card" } } }
+    },
+    "/api/cards/{id}/limit": {
+      "post": { "summary": "Set a card's spend limit", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "spend_limit": { "type": "integer" } } } } } },
+        "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/admin/users": {
+      "get": { "summary": "List all users (admin only)", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Array of users" }, "403": { "description": "Admin only" } } }
+    },
+    "/api/admin/accounts/{id}/credit": {
+      "post": { "summary": "Credit or debit an account (admin only)", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "amount": { "type": "integer" }, "note": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "Updated account" }, "403": { "description": "Admin only" } } }
+    }
+  }
+}
