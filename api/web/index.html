@@ -3,53 +3,365 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a4a52'/%3E%3Cpath d='M11 25L16.5 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16.5 25L22 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M22 25L27 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Brindle — stablecoin banking for the everyday</title>
+<meta name="description" content="Brindle is a fictional stablecoin neobank demo: a USDX balance, instant internal transfers, and a virtual card with spend limits.">
 <style>
-  :root { color-scheme: light; }
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; color: #15232e; background: #f4f7fa; }
-  header { background: #0f3d5c; color: #fff; padding: 48px 24px; }
-  .wrap { max-width: 820px; margin: 0 auto; }
-  h1 { margin: 0 0 8px; font-size: 34px; }
-  .tag { opacity: .85; font-size: 18px; }
-  main { padding: 32px 24px; }
-  a.btn { display: inline-block; background: #1b7fb8; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; margin: 6px 8px 6px 0; }
-  ul { line-height: 1.8; }
-  code { background: #e7eef4; padding: 1px 5px; border-radius: 4px; }
-  footer { padding: 24px; color: #5a6b78; font-size: 13px; border-top: 1px solid #dde6ee; }
+  :root{
+    color-scheme: light;
+    --bg:#f4f8fb;
+    --surface:#ffffff;
+    --ink:#0b2230;
+    --ink-soft:#33485a;
+    --muted:#687d8e;
+    --line:#e4ecf3;
+    --brand:#0a2a43;
+    --brand-2:#0e3a5c;
+    --accent:#0bb6a4;
+    --accent-d:#079888;
+    --accent-soft:#e3f7f3;
+    --ring:rgba(11,182,164,.30);
+    --shadow-sm:0 1px 2px rgba(10,34,48,.05);
+    --shadow:0 1px 2px rgba(10,34,48,.04),0 10px 28px rgba(10,34,48,.07);
+    --shadow-lg:0 2px 4px rgba(10,34,48,.04),0 24px 60px rgba(10,34,48,.14);
+    --radius:16px;
+    --radius-sm:11px;
+    --maxw:1120px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.55;}
+  a{color:inherit}
+  img,svg{display:block}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-d)}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;
+    padding:11px 20px;border-radius:11px;text-decoration:none;border:1px solid transparent;
+    cursor:pointer;transition:transform .12s ease,box-shadow .18s ease,background .18s ease;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,#0e3a5c,#0a2a43);color:#fff;box-shadow:0 1px 2px rgba(10,34,48,.3),0 8px 20px rgba(10,34,48,.22)}
+  .btn-primary:hover{box-shadow:0 2px 4px rgba(10,34,48,.3),0 12px 26px rgba(10,34,48,.28)}
+  .btn-accent{background:linear-gradient(180deg,#14c6b3,#0aa493);color:#04312c;box-shadow:0 1px 2px rgba(7,152,136,.35),0 10px 22px rgba(7,152,136,.28)}
+  .btn-accent:hover{box-shadow:0 2px 4px rgba(7,152,136,.4),0 14px 28px rgba(7,152,136,.34)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:#eaf4f3;border-color:rgba(255,255,255,.26)}
+  .btn-ghost:hover{background:rgba(255,255,255,.16)}
+  .btn-light{background:#fff;color:var(--brand);border-color:var(--line);box-shadow:var(--shadow-sm)}
+  .btn-light:hover{box-shadow:var(--shadow)}
+  .btn-lg{padding:13px 24px;font-size:15.5px}
+
+  /* ---------- logo ---------- */
+  .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:20px;text-decoration:none}
+  .mark{width:34px;height:34px;flex:0 0 auto}
+
+  /* ---------- header ---------- */
+  header.site{position:sticky;top:0;z-index:40;background:rgba(244,248,251,.82);
+    backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .nav .links{display:flex;align-items:center;gap:30px}
+  .nav .links a.lnk{text-decoration:none;color:var(--ink-soft);font-weight:550;font-size:15px}
+  .nav .links a.lnk:hover{color:var(--ink)}
+  .nav .cta{display:flex;align-items:center;gap:12px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;background:
+      radial-gradient(1200px 520px at 78% -10%,rgba(11,182,164,.28),transparent 60%),
+      radial-gradient(900px 500px at 8% 110%,rgba(13,110,120,.30),transparent 55%),
+      linear-gradient(145deg,#0a2a43 0%,#0d3350 52%,#0a4a52 100%);
+    color:#eaf4f3}
+  .hero::after{content:"";position:absolute;inset:0;background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(900px 520px at 70% 20%,#000,transparent 75%);
+    opacity:.5;pointer-events:none}
+  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:52px;
+    align-items:center;padding:78px 0 96px}
+  .hero h1{margin:16px 0 0;font-size:clamp(34px,5.2vw,56px);line-height:1.04;letter-spacing:-.025em;font-weight:800;color:#fff}
+  .hero h1 em{font-style:normal;color:#5fe6d4}
+  .hero .sub{margin:20px 0 0;font-size:clamp(16px,2vw,19px);color:#c4dcdc;max-width:30em}
+  .hero .actions{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:600;color:#d8ecec}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#49e3cf;box-shadow:0 0 0 3px rgba(73,227,207,.25)}
+  .hero .trust{margin-top:34px;display:flex;flex-wrap:wrap;gap:22px 30px;color:#9fc0c2;font-size:13.5px}
+  .hero .trust b{color:#eaf4f3}
+
+  /* ---------- hero card (phone/balance mock) ---------- */
+  .showcase{position:relative;z-index:2}
+  .card-float{background:linear-gradient(170deg,#ffffff,#f3f8fb);border-radius:20px;padding:22px;
+    box-shadow:var(--shadow-lg);color:var(--ink);border:1px solid rgba(255,255,255,.6)}
+  .balcard{background:linear-gradient(135deg,#0c3350,#0a2a43 60%,#0a5157);color:#eafaf8;border-radius:16px;
+    padding:20px;position:relative;overflow:hidden}
+  .balcard::before{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(79,230,212,.4),transparent 70%)}
+  .balcard .lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9fd8d2;position:relative}
+  .balcard .amt{font-size:33px;font-weight:800;letter-spacing:-.02em;margin-top:6px;position:relative}
+  .balcard .amt small{font-size:15px;font-weight:600;color:#bfeae3;margin-left:4px}
+  .balcard .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;position:relative}
+  .balcard .chip{width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f5d58a,#d9a94e);opacity:.95}
+  .mini-tx{margin-top:16px;display:flex;flex-direction:column;gap:2px}
+  .mini-tx .r{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line)}
+  .mini-tx .r:last-child{border-bottom:0}
+  .mini-tx .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-d);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .mini-tx .nm{font-weight:600;font-size:14px}
+  .mini-tx .sb{font-size:12px;color:var(--muted)}
+  .mini-tx .vl{margin-left:auto;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .mini-tx .vl.neg{color:var(--ink)}
+  .mini-tx .vl.pos{color:var(--accent-d)}
+
+  /* ---------- sections ---------- */
+  section.band{padding:84px 0}
+  .sec-head{max-width:640px}
+  .sec-head h2{font-size:clamp(26px,3.4vw,38px);line-height:1.12;letter-spacing:-.02em;margin:12px 0 0;font-weight:800}
+  .sec-head p{color:var(--ink-soft);font-size:17px;margin:14px 0 0}
+
+  .features{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;
+    box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .2s ease}
+  .feat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .feat .ficon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(140deg,#e3f7f3,#d2f0ea);color:var(--accent-d);margin-bottom:16px}
+  .feat h3{margin:0 0 7px;font-size:18px;letter-spacing:-.01em}
+  .feat p{margin:0;color:var(--ink-soft);font-size:14.5px}
+  .feat a.more{display:inline-block;margin-top:14px;color:var(--accent-d);font-weight:650;font-size:14px;text-decoration:none}
+  .feat a.more:hover{text-decoration:underline}
+
+  /* ---------- steps ---------- */
+  .steps{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s}
+  .step{position:relative;padding-left:4px}
+  .step .n{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-weight:700;margin-bottom:14px}
+  .step h4{margin:0 0 6px;font-size:16.5px}
+  .step p{margin:0;color:var(--ink-soft);font-size:14.5px}
+
+  /* ---------- developer band ---------- */
+  .dev{background:linear-gradient(160deg,#0a2a43,#0c3850);color:#dcecec;border-radius:22px;padding:46px 44px;
+    display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;box-shadow:var(--shadow-lg)}
+  .dev h2{color:#fff;font-size:clamp(24px,3vw,32px);margin:10px 0 0;letter-spacing:-.02em}
+  .dev p{color:#b7d2d2;font-size:16px;margin:14px 0 0}
+  .dev .devbtns{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
+  .code{background:#06202f;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;font-size:12.5px}
+  .code .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+  .code .bar i{width:11px;height:11px;border-radius:50%;background:#2c4a5c;display:block}
+  .code pre{margin:0;padding:16px 18px;overflow:auto;color:#cfe6e2;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.7}
+  .code .k{color:#5fe6d4}.code .s{color:#f0c987}.code .c{color:#5f7d8c}
+
+  code{background:#eef4f8;padding:2px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+
+  /* ---------- footer ---------- */
+  footer.site{background:#07202f;color:#aac4c6;padding:54px 0 30px;margin-top:20px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;padding-bottom:30px;border-bottom:1px solid rgba(255,255,255,.1)}
+  footer.site .brand{color:#fff}
+  footer.site p{font-size:14px;color:#8fadb0;max-width:30em;margin:14px 0 0}
+  .fcol h5{color:#dcecec;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px}
+  .fcol a{display:block;color:#9fbcbe;text-decoration:none;font-size:14.5px;margin:9px 0}
+  .fcol a:hover{color:#fff}
+  .disclaimer{margin-top:24px;font-size:13px;color:#7fa0a2;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .disclaimer .tag{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#cfe6e2;
+    border-radius:999px;padding:4px 11px;font-weight:600;font-size:12px}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:38px;padding:52px 0 64px}
+    .showcase{max-width:420px}
+    .features,.steps{grid-template-columns:1fr 1fr}
+    .dev{grid-template-columns:1fr;padding:34px 26px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:620px){
+    .wrap{padding:0 18px}
+    .nav .links{display:none}
+    .features,.steps,.foot-grid{grid-template-columns:1fr}
+    section.band{padding:56px 0}
+    .hero .trust{gap:14px 22px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Brindle</h1>
-    <div class="tag">A stablecoin neobank for everyday spending and saving.</div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Brindle home">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#14c6b3"/><stop offset="1" stop-color="#0a4a52"/></linearGradient></defs>
+        <rect width="36" height="36" rx="10" fill="url(#lg)"/>
+        <path d="M11 25 L16.5 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M16.5 25 L22 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+        <path d="M22 25 L27 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+      </svg>
+      Brindle
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a class="lnk" href="#features">Features</a>
+      <a class="lnk" href="#how">How it works</a>
+      <a class="lnk" href="#developers">Developers</a>
+      <a class="lnk" href="/docs.html">API docs</a>
+    </nav>
+    <div class="cta">
+      <a class="btn btn-light" href="/app.html#login">Log in</a>
+      <a class="btn btn-primary" href="/app.html#signup">Open account</a>
+    </div>
   </div>
 </header>
-<main class="wrap">
-  <p>Brindle gives you a USDX balance, instant internal transfers, and a virtual card
-     with spend limits — backed by an on-chain savings vault.</p>
 
-  <p>
-    <a class="btn" href="/app.html">Open the app</a>
-    <a class="btn" href="/docs.html">API documentation</a>
-    <a class="btn" href="/openapi.json">OpenAPI spec</a>
-  </p>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <span class="pill"><span class="dot"></span> USDX stablecoin · instant settlement</span>
+      <h1>Everyday banking,<br><em>settled in seconds.</em></h1>
+      <p class="sub">Brindle gives you a USDX balance, instant internal transfers, and a virtual
+        card with spend limits — backed by an on-chain savings vault.</p>
+      <div class="actions">
+        <a class="btn btn-accent btn-lg" href="/app.html#signup">Open an account — no waitlist</a>
+        <a class="btn btn-ghost btn-lg" href="/docs.html">Explore the API</a>
+      </div>
+      <div class="trust">
+        <span><b>$0</b> monthly fees</span>
+        <span><b>1:1</b> USDX reserves</span>
+        <span><b>24/7</b> instant transfers</span>
+      </div>
+    </div>
 
-  <h2>Highlights</h2>
-  <ul>
-    <li><a href="/app.html#signup">Open an account</a> in seconds — no waitlist.</li>
-    <li>Send money between Brindle accounts with <a href="/app.html#transfer">internal transfers</a>.</li>
-    <li>Review and <a href="/app.html#search">search your transaction history</a>.</li>
-    <li>Manage your <a href="/app.html#cards">virtual card</a> and spend limit.</li>
-  </ul>
+    <div class="showcase">
+      <div class="card-float">
+        <div class="balcard">
+          <div class="lab">Everyday · USDX</div>
+          <div class="amt">4,820.50<small>USDX</small></div>
+          <div class="meta">
+            <div style="font-size:13px;color:#bfeae3">Virtual card •••• 4821</div>
+            <div class="chip"></div>
+          </div>
+        </div>
+        <div class="mini-tx" aria-hidden="true">
+          <div class="r"><div class="ic">PY</div><div><div class="nm">Payroll</div><div class="sb">Direct deposit</div></div><div class="vl pos">+4,200.00</div></div>
+          <div class="r"><div class="ic">BB</div><div><div class="nm">Blue Bottle</div><div class="sb">Card · coffee</div></div><div class="vl neg">−6.20</div></div>
+          <div class="r"><div class="ic">RT</div><div><div class="nm">Landlord</div><div class="sb">Transfer · rent</div></div><div class="vl neg">−1,800.00</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <h2>For developers</h2>
-  <p>The HTTP API is described in <a href="/openapi.json"><code>/openapi.json</code></a>.
-     All endpoints are under <code>/api</code> and speak JSON.</p>
-</main>
-<footer class="wrap">
-  Brindle is a fictional company used for security testing demos. Not a real financial
-  institution. No real money, accounts, or personal data are involved.
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Built for spending &amp; saving</span>
+      <h2>A full account in your browser — open in seconds.</h2>
+      <p>No branches, no paperwork. Create an account, move money between Brindle balances, and
+         manage a virtual card, all from one tidy dashboard.</p>
+    </div>
+    <div class="features">
+      <div class="feat">
+        <div class="ficon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div>
+        <h3>Instant internal transfers</h3>
+        <p>Send USDX between Brindle accounts and it settles immediately — with a note on every entry.</p>
+        <a class="more" href="/app.html#transfer">Send money →</a>
+      </div>
+      <div class="feat">
+        <div class="ficon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg></div>
+        <h3>Virtual card with limits</h3>
+        <p>Spin up a virtual card and set a spend limit that fits your month. Adjust it anytime.</p>
+        <a class="more" href="/app.html#cards">Manage cards →</a>
+      </div>
+      <div class="feat">
+        <div class="ficon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Search your history</h3>
+        <p>Every transaction is searchable by note, so finding that one payment takes a second.</p>
+        <a class="more" href="/app.html#search">Search history →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how" style="background:linear-gradient(180deg,#eef5f8,#f4f8fb);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2>From zero to a working balance in three steps.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h4>Open an account</h4><p>Sign up with any email — no waitlist, no credit check. You get an Everyday USDX account instantly.</p></div>
+      <div class="step"><div class="n">2</div><h4>Fund &amp; move money</h4><p>Receive deposits and send instant internal transfers to other Brindle accounts.</p></div>
+      <div class="step"><div class="n">3</div><h4>Spend with controls</h4><p>Use a virtual card with a spend limit you control, and keep an eye on every entry.</p></div>
+    </div>
+    <div style="margin-top:38px"><a class="btn btn-primary btn-lg" href="/app.html#signup">Create your account</a></div>
+  </div>
+</section>
+
+<section class="band" id="developers">
+  <div class="wrap">
+    <div class="dev">
+      <div>
+        <span class="eyebrow" style="color:#5fe6d4">For developers</span>
+        <h2>A clean JSON API under <code style="background:rgba(255,255,255,.1);color:#cfe6e2">/api</code>.</h2>
+        <p>Everything the app does is available over HTTP. Authenticate with a bearer token from
+           signup or login, then call accounts, transfers, cards and more. The full contract lives
+           in the OpenAPI spec.</p>
+        <div class="devbtns">
+          <a class="btn btn-accent" href="/docs.html">Read the API docs</a>
+          <a class="btn btn-ghost" href="/openapi.json">View openapi.json</a>
+        </div>
+      </div>
+      <div class="code" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <pre><span class="c"># create an account, get a token</span>
+<span class="k">curl</span> -X POST /api/signup \
+  -d <span class="s">'{"email":"you@example.com",
+      "display_name":"You",
+      "password":"••••••"}'</span>
+
+<span class="c"># then use it</span>
+<span class="k">curl</span> /api/accounts \
+  -H <span class="s">"Authorization: Bearer &lt;token&gt;"</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="/">
+          <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="lgf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#14c6b3"/><stop offset="1" stop-color="#0a4a52"/></linearGradient></defs>
+            <rect width="36" height="36" rx="10" fill="url(#lgf)"/>
+            <path d="M11 25 L16.5 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+            <path d="M16.5 25 L22 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+            <path d="M22 25 L27 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+          </svg>
+          Brindle
+        </a>
+        <p>A stablecoin neobank for everyday spending and saving. USDX balances, instant transfers,
+           and virtual cards with spend limits.</p>
+      </div>
+      <div class="fcol">
+        <h5>Product</h5>
+        <a href="/app.html#signup">Open an account</a>
+        <a href="/app.html#transfer">Send money</a>
+        <a href="/app.html#cards">Cards &amp; limits</a>
+        <a href="/app.html#search">Transaction search</a>
+      </div>
+      <div class="fcol">
+        <h5>Developers</h5>
+        <a href="/docs.html">API documentation</a>
+        <a href="/openapi.json">OpenAPI spec</a>
+        <a href="/app.html">Open the app</a>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <span class="tag">Demo</span>
+      Brindle is a fictional company used for security-testing demos. Not a real financial institution.
+      No real money, accounts, or personal data are involved.
+    </div>
+  </div>
 </footer>
+
 </body>
 </html>

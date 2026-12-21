@@ -3,92 +3,776 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brindle — app</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a4a52'/%3E%3Cpath d='M11 25L16.5 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16.5 25L22 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M22 25L27 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Brindle — your account</title>
 <style>
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; background: #f4f7fa; color: #15232e; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 24px; }
-  h1 { color: #0f3d5c; }
-  section { background: #fff; border: 1px solid #dde6ee; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
-  label { display: block; font-size: 13px; margin: 8px 0 2px; color: #42505c; }
-  input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #c6d2dc; border-radius: 6px; }
-  button { background: #1b7fb8; color: #fff; border: 0; padding: 9px 16px; border-radius: 6px; margin-top: 10px; cursor: pointer; }
-  pre { background: #0f1b24; color: #d7e6f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
-  .row { display: flex; gap: 10px; } .row > div { flex: 1; }
-  .muted { color: #5a6b78; font-size: 13px; }
+  :root{
+    color-scheme: light;
+    --bg:#eef4f8;
+    --surface:#ffffff;
+    --surface-2:#f6f9fc;
+    --ink:#0b2230;
+    --ink-soft:#33485a;
+    --muted:#6b7f8f;
+    --line:#e3ebf2;
+    --line-2:#eef3f7;
+    --brand:#0a2a43;
+    --brand-2:#0e3a5c;
+    --accent:#0bb6a4;
+    --accent-d:#079888;
+    --accent-soft:#e3f7f3;
+    --danger:#d6453f;
+    --danger-soft:#fdeceb;
+    --pos:#0a8f6e;
+    --ring:rgba(11,182,164,.28);
+    --shadow-sm:0 1px 2px rgba(10,34,48,.05);
+    --shadow:0 1px 2px rgba(10,34,48,.04),0 10px 26px rgba(10,34,48,.07);
+    --shadow-lg:0 2px 4px rgba(10,34,48,.05),0 22px 52px rgba(10,34,48,.14);
+    --radius:16px;
+    --radius-sm:11px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--accent-d)}
+  svg{display:block}
+  h1,h2,h3,h4{letter-spacing:-.01em}
+  .tnum{font-variant-numeric:tabular-nums}
+  .hidden{display:none !important}
+
+  /* ---------- buttons / inputs ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:600;
+    padding:10px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-family:inherit;
+    transition:transform .1s ease,box-shadow .16s ease,background .16s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn-primary{background:linear-gradient(180deg,#0e3a5c,#0a2a43);color:#fff;box-shadow:0 1px 2px rgba(10,34,48,.3),0 6px 16px rgba(10,34,48,.2)}
+  .btn-primary:hover:not(:disabled){box-shadow:0 2px 4px rgba(10,34,48,.3),0 10px 22px rgba(10,34,48,.26)}
+  .btn-accent{background:linear-gradient(180deg,#14c6b3,#0aa493);color:#04312c;box-shadow:0 1px 2px rgba(7,152,136,.3),0 6px 16px rgba(7,152,136,.24)}
+  .btn-accent:hover:not(:disabled){box-shadow:0 2px 4px rgba(7,152,136,.36),0 10px 22px rgba(7,152,136,.3)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow-sm)}
+  .btn-ghost:hover:not(:disabled){background:var(--surface-2)}
+  .btn-sm{padding:8px 13px;font-size:13.5px;border-radius:9px}
+  .btn-block{width:100%}
+  label.fl{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px;color:var(--ink-soft)}
+  .inp,input.inp,select.inp{width:100%;padding:11px 12px;font-size:15px;font-family:inherit;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .14s,box-shadow .14s;-webkit-appearance:none;appearance:none}
+  .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--ring)}
+  select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7f8f' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+  .inp-money{position:relative}
+  .inp-money .pfx{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;font-weight:600;pointer-events:none}
+  .inp-money input{padding-left:30px}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+
+  /* ---------- top bar ---------- */
+  header.app{position:sticky;top:0;z-index:30;background:rgba(246,249,252,.86);
+    backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+  .appbar{max-width:1180px;margin:0 auto;padding:0 22px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .mark{width:32px;height:32px;flex:0 0 auto}
+  .usermenu{display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#14c6b3,#0a4a52);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .uname{font-weight:650;font-size:14px;line-height:1.2}
+  .umail{font-size:12px;color:var(--muted)}
+  .badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-d);margin-left:7px}
+  .badge.admin{background:#ede8ff;color:#5b43c9}
+
+  /* ---------- layout ---------- */
+  .page{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+  .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .card .hd h3{margin:0;font-size:15.5px}
+  .card .bd{padding:18px}
+  .stack{display:flex;flex-direction:column;gap:22px}
+
+  /* ---------- balance hero ---------- */
+  .balance{position:relative;overflow:hidden;border-radius:var(--radius);color:#eafaf8;
+    background:radial-gradient(700px 300px at 90% -30%,rgba(79,230,212,.4),transparent 60%),
+      linear-gradient(140deg,#0a2a43,#0d3350 55%,#0a5157);box-shadow:var(--shadow)}
+  .balance .inner{position:relative;z-index:2;padding:24px 26px}
+  .balance .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .balance .lab{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#a7d8d2}
+  .balance .amt{font-size:clamp(32px,5vw,46px);font-weight:800;letter-spacing:-.02em;margin:6px 0 0}
+  .balance .amt small{font-size:16px;font-weight:600;color:#bfeae3;margin-left:6px}
+  .balance .acct-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:600;color:#dff5f1}
+  .balance .stats{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap}
+  .balance .stats .s .k{font-size:12px;color:#9fc8c4}
+  .balance .stats .s .v{font-size:17px;font-weight:700;margin-top:2px}
+  .balance .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+  /* ---------- account chips ---------- */
+  .accts{display:flex;gap:12px;flex-wrap:wrap}
+  .acct{flex:1 1 180px;min-width:160px;text-align:left;background:var(--surface);border:1px solid var(--line);
+    border-radius:13px;padding:14px 15px;cursor:pointer;transition:border-color .14s,box-shadow .16s,transform .1s;font-family:inherit}
+  .acct:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+  .acct.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+  .acct .l{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .acct .l .ab{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .acct .b{font-size:20px;font-weight:700;margin-top:8px;letter-spacing:-.01em}
+  .acct .id{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+  /* ---------- transactions ---------- */
+  .txlist{display:flex;flex-direction:column}
+  .tx{display:flex;align-items:center;gap:13px;padding:13px 6px;border-bottom:1px solid var(--line-2)}
+  .tx:last-child{border-bottom:0}
+  .tx .ic{width:40px;height:40px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .tx .ic.out{background:#f1f5f8;color:#48616f}
+  .tx .ic.in{background:var(--accent-soft);color:var(--accent-d)}
+  .tx .nm{font-weight:600;font-size:14.5px}
+  .tx .sb{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .tx .rt{margin-left:auto;text-align:right}
+  .tx .vl{font-weight:700;font-size:14.5px}
+  .tx .vl.pos{color:var(--pos)}
+  .tx .dt{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .tag-kind{display:inline-block;font-size:10.5px;font-weight:600;color:var(--ink-soft);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;text-transform:capitalize}
+
+  .empty{text-align:center;color:var(--muted);padding:34px 12px;font-size:14px}
+  .empty .big{width:46px;height:46px;border-radius:14px;background:var(--surface-2);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+
+  /* ---------- tabs (side) ---------- */
+  .tabs{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);
+    padding:8px 6px;border-radius:9px;cursor:pointer;transition:background .14s,color .14s}
+  .tabs button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* ---------- cards list ---------- */
+  .vcard{background:linear-gradient(135deg,#0c3350,#0a2a43 55%,#0a5157);color:#eafaf8;border-radius:14px;padding:16px 17px;position:relative;overflow:hidden;margin-bottom:14px}
+  .vcard::after{content:"";position:absolute;right:-30px;bottom:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(79,230,212,.3),transparent 70%)}
+  .vcard .row1{display:flex;justify-content:space-between;align-items:center;position:relative}
+  .vcard .num{font-size:16px;letter-spacing:.14em;font-weight:600;position:relative;margin-top:14px}
+  .vcard .row2{display:flex;justify-content:space-between;align-items:flex-end;position:relative;margin-top:14px}
+  .vcard .chip{width:32px;height:23px;border-radius:5px;background:linear-gradient(135deg,#f5d58a,#d9a94e)}
+  .st-dot{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#bfeae3}
+  .st-dot i{width:7px;height:7px;border-radius:50%;background:#49e3cf}
+  .st-dot.inactive i{background:#e08a7a}
+  .limit-line{font-size:12.5px;color:#bfeae3;margin-top:6px;position:relative}
+
+  /* ---------- dev console ---------- */
+  .dev{margin-top:22px}
+  .dev .hd{cursor:pointer;user-select:none}
+  .dev pre{margin:0;padding:16px 18px;background:#06202f;color:#cfe6e2;border-radius:0 0 var(--radius) var(--radius);
+    font-family:var(--mono);font-size:12px;line-height:1.6;overflow:auto;max-height:320px}
+  .dev .mini{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+  .chev{transition:transform .18s ease}
+  .chev.open{transform:rotate(90deg)}
+
+  /* ---------- auth screen ---------- */
+  .authwrap{min-height:calc(100vh - 62px);display:grid;grid-template-columns:1.05fr .95fr}
+  .authside{position:relative;overflow:hidden;color:#eafaf8;padding:56px 54px;display:flex;flex-direction:column;justify-content:space-between;
+    background:radial-gradient(800px 400px at 80% -10%,rgba(79,230,212,.3),transparent 60%),linear-gradient(150deg,#0a2a43,#0d3350 55%,#0a5157)}
+  .authside::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(600px 400px at 60% 30%,#000,transparent 75%);opacity:.5}
+  .authside .in{position:relative;z-index:2}
+  .authside h2{font-size:34px;line-height:1.1;margin:22px 0 0;color:#fff;letter-spacing:-.02em}
+  .authside p{color:#bfdbda;font-size:16px;margin-top:16px;max-width:26em}
+  .authside .feats{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;margin-top:30px}
+  .authside .fi{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:#d7edeb}
+  .authside .fi .ck{width:24px;height:24px;border-radius:50%;background:rgba(79,230,212,.18);color:#5fe6d4;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+  .authmain{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+  .authcard{width:100%;max-width:400px}
+  .authcard>.brand{margin-bottom:22px}
+  .authcard h1{font-size:24px;margin:0 0 4px}
+  .authcard .sub{color:var(--muted);font-size:14.5px;margin:0 0 20px}
+  .authtabs{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:20px}
+  .authtabs button{flex:1;border:0;background:transparent;font-family:inherit;font-weight:650;font-size:14px;color:var(--ink-soft);padding:9px;border-radius:8px;cursor:pointer}
+  .authtabs button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+  .linkbtn{background:none;border:0;color:var(--accent-d);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;padding:0}
+  .formmsg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:9px;display:none}
+  .formmsg.err{display:block;background:var(--danger-soft);color:var(--danger);border:1px solid #f6d3d1}
+  .formmsg.ok{display:block;background:var(--accent-soft);color:var(--accent-d);border:1px solid #c6eee7}
+
+  /* ---------- toast ---------- */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;max-width:340px}
+  .toast{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:11px;
+    padding:12px 14px;box-shadow:var(--shadow-lg);font-size:13.5px;display:flex;gap:10px;align-items:flex-start;animation:slidein .22s ease}
+  .toast.err{border-left-color:var(--danger)}
+  .toast .tt{font-weight:650;margin-bottom:1px}
+  .toast .msg{color:var(--ink-soft)}
+  @keyframes slidein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- footer ---------- */
+  footer.app{border-top:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px}
+  .footin{max-width:1180px;margin:0 auto;padding:20px 22px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  .footin .dis{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .footin .tag{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;font-size:11.5px;color:var(--ink-soft)}
+  .footin a{text-decoration:none;color:var(--muted)}
+  .footin a:hover{color:var(--ink)}
+
+  @media(max-width:900px){
+    .cols{grid-template-columns:1fr}
+    .authwrap{grid-template-columns:1fr}
+    .authside{display:none}
+  }
+  @media(max-width:620px){
+    .appbar{padding:0 15px}
+    .page{padding:18px 15px 48px}
+    .uname,.umail{display:none}
+    .balance .inner{padding:20px 18px}
+    .balance .stats{gap:18px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Brindle app</h1>
-  <p class="muted">Fictional demo bank. Sign up with any email; data resets on restart.</p>
 
-  <section id="signup">
-    <h3>Sign up</h3>
-    <label>Email</label><input id="su_email" placeholder="you@example.com">
-    <label>Display name</label><input id="su_name" placeholder="Your name">
-    <label>Password</label><input id="su_pw" type="password">
-    <button onclick="signup()">Create account</button>
-  </section>
-
-  <section id="login">
-    <h3>Log in</h3>
-    <label>Email</label><input id="li_email">
-    <label>Password</label><input id="li_pw" type="password">
-    <button onclick="login()">Log in</button>
-  </section>
-
-  <section>
-    <h3>My accounts</h3>
-    <button onclick="me()">Who am I</button>
-    <button onclick="accounts()">List accounts</button>
-  </section>
-
-  <section id="transfer">
-    <h3>Send money</h3>
-    <div class="row">
-      <div><label>From account id</label><input id="t_from"></div>
-      <div><label>To account id</label><input id="t_to"></div>
-      <div><label>Amount (cents)</label><input id="t_amt"></div>
+<header class="app">
+  <div class="appbar">
+    <a class="brand" href="/">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c6b3"/><stop offset="1" stop-color="#0a4a52"/></linearGradient></defs>
+        <rect width="36" height="36" rx="10" fill="url(#lg)"/>
+        <path d="M11 25 L16.5 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M16.5 25 L22 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+        <path d="M22 25 L27 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+      </svg>
+      Brindle
+    </a>
+    <div class="usermenu" id="usermenu" style="display:none">
+      <div style="text-align:right">
+        <div class="uname" id="u_name">—</div>
+        <div class="umail" id="u_mail">—</div>
+      </div>
+      <div class="avatar" id="u_av">–</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Log out</button>
     </div>
-    <label>Note</label><input id="t_note">
-    <button onclick="transfer()">Transfer</button>
-  </section>
+  </div>
+</header>
 
-  <section id="search">
-    <h3>Search transactions</h3>
-    <label>Query</label><input id="s_q" placeholder="coffee">
-    <button onclick="search()">Search</button>
-  </section>
+<!-- ================= LOGGED-OUT: AUTH ================= -->
+<main id="view-auth">
+  <div class="authwrap">
+    <aside class="authside">
+      <div class="in">
+        <a class="brand" href="/" style="color:#fff">
+          <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c6b3"/><stop offset="1" stop-color="#0a4a52"/></linearGradient></defs>
+            <rect width="36" height="36" rx="10" fill="url(#lg2)"/>
+            <path d="M11 25 L16.5 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+            <path d="M16.5 25 L22 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+            <path d="M22 25 L27 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+          </svg> Brindle
+        </a>
+        <h2>Banking that settles<br>in seconds.</h2>
+        <p>Open a USDX account, move money instantly, and manage a virtual card — all in your browser.</p>
+      </div>
+      <div class="feats">
+        <div class="fi"><span class="ck">✓</span><div>Instant internal transfers between Brindle accounts</div></div>
+        <div class="fi"><span class="ck">✓</span><div>Virtual card with a spend limit you control</div></div>
+        <div class="fi"><span class="ck">✓</span><div>Searchable transaction history, no fees</div></div>
+      </div>
+    </aside>
 
-  <section id="cards">
-    <h3>Cards</h3>
-    <button onclick="cards()">List cards</button>
-  </section>
+    <section class="authmain">
+      <div class="authcard">
+        <h1 id="auth_title">Welcome back</h1>
+        <p class="sub" id="auth_sub">Log in to your Brindle account.</p>
 
-  <section>
-    <h3>Response</h3>
-    <pre id="out">—</pre>
-  </section>
-</div>
+        <div class="authtabs">
+          <button id="tab_login" class="active" onclick="setAuthMode('login')">Log in</button>
+          <button id="tab_signup" onclick="setAuthMode('signup')">Sign up</button>
+        </div>
+
+        <!-- login -->
+        <form id="form_login" onsubmit="return login(event)">
+          <label class="fl">Email</label>
+          <input class="inp" id="li_email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label class="fl">Password</label>
+          <input class="inp" id="li_pw" type="password" autocomplete="current-password" placeholder="Your password" required>
+          <div style="text-align:right;margin-top:8px"><button type="button" class="linkbtn" onclick="openForgot()">Forgot password?</button></div>
+          <button class="btn btn-primary btn-block" style="margin-top:14px" type="submit">Log in</button>
+        </form>
+
+        <!-- signup -->
+        <form id="form_signup" class="hidden" onsubmit="return signup(event)">
+          <label class="fl">Email</label>
+          <input class="inp" id="su_email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label class="fl">Display name</label>
+          <input class="inp" id="su_name" placeholder="Your name">
+          <label class="fl">Password</label>
+          <input class="inp" id="su_pw" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+          <div class="hint">No waitlist — your Everyday USDX account opens immediately.</div>
+          <button class="btn btn-accent btn-block" style="margin-top:14px" type="submit">Create account</button>
+        </form>
+
+        <!-- forgot -->
+        <form id="form_forgot" class="hidden" onsubmit="return forgot(event)">
+          <label class="fl">Email</label>
+          <input class="inp" id="fg_email" type="email" placeholder="you@example.com" required>
+          <div class="hint">We'll send reset instructions if the email is registered.</div>
+          <button class="btn btn-primary btn-block" style="margin-top:14px" type="submit">Send reset link</button>
+          <div style="text-align:center;margin-top:12px"><button type="button" class="linkbtn" onclick="setAuthMode('login')">← Back to log in</button></div>
+        </form>
+
+        <div class="formmsg" id="auth_msg"></div>
+
+        <p class="sub" style="margin-top:22px;text-align:center;font-size:13px">
+          Demo fixtures: <code>alice@brindle.test</code> / <code>alice-demo-pw</code>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= LOGGED-IN: DASHBOARD ================= -->
+<main id="view-app" class="hidden">
+  <div class="page">
+    <div class="cols">
+
+      <!-- LEFT -->
+      <div class="stack">
+        <div class="balance">
+          <div class="inner">
+            <div class="toprow">
+              <div>
+                <div class="lab" id="bal_label">Everyday · USDX</div>
+                <div class="amt tnum"><span id="bal_amt">0.00</span><small>USDX</small></div>
+              </div>
+              <div class="acct-pill">Account #<span id="bal_id">—</span></div>
+            </div>
+            <div class="stats">
+              <div class="s"><div class="k">Money in</div><div class="v tnum">+<span id="bal_in">0.00</span></div></div>
+              <div class="s"><div class="k">Money out</div><div class="v tnum">−<span id="bal_out">0.00</span></div></div>
+              <div class="s"><div class="k">Entries</div><div class="v tnum" id="bal_entries">0</div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-accent btn-sm" onclick="gotoTab('transfer')">Send money</button>
+              <button class="btn btn-ghost btn-sm" onclick="gotoTab('search')">Search activity</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="accounts-card">
+          <div class="hd"><h3>Your accounts</h3><button class="btn btn-ghost btn-sm" onclick="refreshAll()">Refresh</button></div>
+          <div class="bd"><div class="accts" id="accts">—</div></div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h3>Recent activity</h3><span class="mini" id="tx_sub" style="font-size:12px;color:var(--muted)"></span></div>
+          <div class="bd" style="padding-top:6px"><div class="txlist" id="txlist"></div></div>
+        </div>
+
+        <div class="card dev" id="devcard">
+          <div class="hd" onclick="toggleDev()">
+            <h3>Developer console <span class="mini" style="font-weight:400">· last API response</span></h3>
+            <svg class="chev" id="dev_chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6b7f8f" stroke-width="2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg>
+          </div>
+          <pre id="dev_out" class="hidden">—</pre>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="stack">
+        <div class="card">
+          <div class="bd">
+            <div class="tabs" role="tablist">
+              <button id="t_transfer" class="active" onclick="gotoTab('transfer')">Send</button>
+              <button id="t_search" onclick="gotoTab('search')">Search</button>
+              <button id="t_cards" onclick="gotoTab('cards')">Cards</button>
+              <button id="t_profile" onclick="gotoTab('profile')">Profile</button>
+            </div>
+
+            <!-- transfer -->
+            <div class="panel active" id="p_transfer" style="margin-top:16px">
+              <form onsubmit="return transfer(event)">
+                <label class="fl">From account</label>
+                <select class="inp" id="t_from"></select>
+                <label class="fl">To account ID</label>
+                <input class="inp tnum" id="t_to" inputmode="numeric" placeholder="e.g. 3">
+                <label class="fl">Amount</label>
+                <div class="inp-money"><span class="pfx">$</span><input class="inp tnum" id="t_amt" inputmode="decimal" placeholder="0.00"></div>
+                <div class="hint">Amount in USDX. Transfers between Brindle accounts settle instantly.</div>
+                <label class="fl">Note</label>
+                <input class="inp" id="t_note" placeholder="What's it for?">
+                <button class="btn btn-accent btn-block" style="margin-top:16px" type="submit">Send transfer</button>
+              </form>
+            </div>
+
+            <!-- search -->
+            <div class="panel" id="p_search" style="margin-top:16px">
+              <form onsubmit="return search(event)">
+                <label class="fl">Search your transactions</label>
+                <input class="inp" id="s_q" placeholder="coffee">
+                <div class="hint">Matches by note across your accounts.</div>
+                <button class="btn btn-primary btn-block" style="margin-top:14px" type="submit">Search</button>
+              </form>
+              <div id="search-results" style="margin-top:16px"></div>
+            </div>
+
+            <!-- cards -->
+            <div class="panel" id="p_cards" style="margin-top:16px">
+              <div id="cards-list"><div class="empty">Loading cards…</div></div>
+            </div>
+
+            <!-- profile -->
+            <div class="panel" id="p_profile" style="margin-top:16px">
+              <form onsubmit="return saveProfile(event)">
+                <label class="fl">Display name</label>
+                <input class="inp" id="pr_name">
+                <label class="fl">Email</label>
+                <input class="inp" id="pr_email" type="email">
+                <div class="row" style="display:flex;gap:12px">
+                  <div style="flex:1"><label class="fl">KYC tier</label><input class="inp tnum" id="pr_kyc" inputmode="numeric"></div>
+                  <div style="flex:1.4"><label class="fl">Daily limit</label><div class="inp-money"><span class="pfx">$</span><input class="inp tnum" id="pr_limit" inputmode="decimal"></div></div>
+                </div>
+                <button class="btn btn-primary btn-block" style="margin-top:16px" type="submit">Save profile</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h3>Account summary</h3></div>
+          <div class="bd">
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:14px"><span style="color:var(--muted)">Total balance</span><b class="tnum" id="sum_total">0.00 USDX</b></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:14px;border-top:1px solid var(--line-2)"><span style="color:var(--muted)">Accounts</span><b id="sum_accts">0</b></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:14px;border-top:1px solid var(--line-2)"><span style="color:var(--muted)">Cards</span><b id="sum_cards">0</b></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:14px;border-top:1px solid var(--line-2)"><span style="color:var(--muted)">Member since</span><b id="sum_since">—</b></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="app">
+  <div class="footin">
+    <div class="dis"><span class="tag">Demo</span> Brindle is a fictional company used for security-testing demos. Not a real financial institution.</div>
+    <div><a href="/docs.html">API docs</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/">Home</a></div>
+  </div>
+</footer>
+
+<div id="toasts"></div>
+
 <script>
+"use strict";
 let token = localStorage.getItem("brindle_token") || "";
-function show(x){ document.getElementById("out").textContent = JSON.stringify(x, null, 2); }
+let state = { user:null, accounts:[], cards:[], activeAccount:null };
+
+/* ---- API helper: preserves method/path/body/header + token handling exactly ---- */
 async function api(method, path, body){
   const h = {"Content-Type":"application/json"};
   if (token) h["Authorization"] = "Bearer " + token;
   const r = await fetch(path, {method, headers:h, body: body?JSON.stringify(body):undefined});
-  const j = await r.json().catch(()=>({}));
-  if (j.token){ token = j.token; localStorage.setItem("brindle_token", token); }
-  show(j); return j;
+  let j = {};
+  try { j = await r.json(); } catch(e){ j = {}; }
+  if (j && j.token){ token = j.token; localStorage.setItem("brindle_token", token); }
+  setDev({request:method+" "+path, status:r.status, response:j});
+  return { ok:r.ok, status:r.status, data:j };
 }
-function v(id){ return document.getElementById(id).value; }
-const signup = () => api("POST","/api/signup",{email:v("su_email"),display_name:v("su_name"),password:v("su_pw")});
-const login  = () => api("POST","/api/login",{email:v("li_email"),password:v("li_pw")});
-const me     = () => api("GET","/api/me");
-const accounts = () => api("GET","/api/accounts");
-const transfer = () => api("POST","/api/transfers",{from_account_id:+v("t_from"),to_account_id:+v("t_to"),amount:+v("t_amt"),note:v("t_note")});
-const search = () => api("GET","/api/transactions/search?q="+encodeURIComponent(v("s_q")));
-const cards  = () => api("GET","/api/cards");
+const $ = id => document.getElementById(id);
+const v = id => $(id).value;
+
+/* ---- formatting ---- */
+function fmtCents(c){
+  const n = (Number(c)||0)/100;
+  return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function toCents(str){
+  const n = parseFloat(String(str).replace(/[^0-9.\-]/g,""));
+  if (!isFinite(n)) return NaN;
+  return Math.round(n*100);
+}
+function initials(name, email){
+  const s = (name||"").trim();
+  if (s){ const p = s.split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:"")).toUpperCase(); }
+  return (email||"?").slice(0,2).toUpperCase();
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function shortDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso); if(isNaN(d)) return "";
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}
+
+/* ---- toasts ---- */
+function toast(title, msg, kind){
+  const el = document.createElement("div");
+  el.className = "toast" + (kind==="err"?" err":"");
+  el.innerHTML = '<div><div class="tt">'+esc(title)+'</div>'+(msg?'<div class="msg">'+esc(msg)+'</div>':'')+'</div>';
+  $("toasts").appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; el.style.transform="translateY(8px)"; setTimeout(()=>el.remove(),250); }, 3600);
+}
+
+/* ---- dev console ---- */
+function setDev(obj){ $("dev_out").textContent = JSON.stringify(obj, null, 2); }
+function toggleDev(){
+  const pre = $("dev_out"), ch = $("dev_chev");
+  pre.classList.toggle("hidden"); ch.classList.toggle("open");
+}
+
+/* ---- auth UI ---- */
+function authMsg(text, kind){
+  const m = $("auth_msg"); m.textContent = text || "";
+  m.className = "formmsg" + (text ? (" "+(kind||"err")) : "");
+}
+function setAuthMode(mode){
+  authMsg("");
+  const L=$("form_login"), S=$("form_signup"), F=$("form_forgot");
+  L.classList.add("hidden"); S.classList.add("hidden"); F.classList.add("hidden");
+  $("tab_login").classList.toggle("active", mode==="login");
+  $("tab_signup").classList.toggle("active", mode==="signup");
+  if (mode==="signup"){ S.classList.remove("hidden"); $("auth_title").textContent="Create your account"; $("auth_sub").textContent="Open a Brindle account in seconds — no waitlist."; }
+  else { L.classList.remove("hidden"); $("auth_title").textContent="Welcome back"; $("auth_sub").textContent="Log in to your Brindle account."; }
+}
+function openForgot(){
+  authMsg("");
+  $("form_login").classList.add("hidden"); $("form_signup").classList.add("hidden");
+  $("form_forgot").classList.remove("hidden");
+  $("auth_title").textContent="Reset password"; $("auth_sub").textContent="Enter your email to get reset instructions.";
+}
+
+async function signup(e){
+  e.preventDefault(); authMsg("");
+  const res = await api("POST","/api/signup",{email:v("su_email"),display_name:v("su_name"),password:v("su_pw")});
+  if (res.ok){ toast("Account created","Welcome to Brindle."); await enterApp(); }
+  else authMsg(res.data.error || "Could not create account.", "err");
+  return false;
+}
+async function login(e){
+  e.preventDefault(); authMsg("");
+  const res = await api("POST","/api/login",{email:v("li_email"),password:v("li_pw")});
+  if (res.ok){ toast("Signed in","Welcome back."); await enterApp(); }
+  else authMsg(res.data.error || "Invalid credentials.", "err");
+  return false;
+}
+async function forgot(e){
+  e.preventDefault();
+  const res = await api("POST","/api/password/forgot",{email:v("fg_email")});
+  authMsg(res.data.status==="sent" ? "If that email is registered, reset instructions are on the way." : (res.data.error||"Request failed."), res.ok?"ok":"err");
+  return false;
+}
+function logout(){
+  token=""; localStorage.removeItem("brindle_token");
+  state={user:null,accounts:[],cards:[],activeAccount:null};
+  $("view-app").classList.add("hidden"); $("usermenu").style.display="none";
+  $("view-auth").classList.remove("hidden"); setAuthMode("login");
+}
+
+/* ---- dashboard tabs ---- */
+function gotoTab(name){
+  ["transfer","search","cards","profile"].forEach(n=>{
+    $("t_"+n).classList.toggle("active", n===name);
+    $("p_"+n).classList.toggle("active", n===name);
+  });
+}
+
+/* ---- enter app & load data ---- */
+async function enterApp(){
+  const me = await api("GET","/api/me");
+  if (!me.ok){ logout(); return; }
+  state.user = me.data;
+  renderUser();
+  $("view-auth").classList.add("hidden");
+  $("view-app").classList.remove("hidden");
+  $("usermenu").style.display="flex";
+  await refreshAll();
+  applyHash();
+}
+
+function renderUser(){
+  const u = state.user || {};
+  $("u_name").textContent = u.display_name || u.email || "Account";
+  $("u_mail").textContent = u.email || "";
+  $("u_av").textContent = initials(u.display_name, u.email);
+  const badge = u.role==="admin" ? '<span class="badge admin">Admin</span>' : '';
+  $("u_name").innerHTML = esc(u.display_name || u.email || "Account") + badge;
+  // profile form
+  $("pr_name").value = u.display_name || "";
+  $("pr_email").value = u.email || "";
+  $("pr_kyc").value = (u.kyc_tier!=null)?u.kyc_tier:1;
+  $("pr_limit").value = fmtCentsPlain(u.daily_limit);
+  $("sum_since").textContent = shortYear(u.created_at);
+}
+function fmtCentsPlain(c){ return ((Number(c)||0)/100).toFixed(2); }
+function shortYear(iso){ if(!iso) return "—"; const d=new Date(iso); return isNaN(d)?"—":d.toLocaleDateString("en-US",{month:"short",year:"numeric"}); }
+
+async function refreshAll(){
+  const [accRes, cardRes] = await Promise.all([ api("GET","/api/accounts"), api("GET","/api/cards") ]);
+  state.accounts = Array.isArray(accRes.data)?accRes.data:[];
+  state.cards = Array.isArray(cardRes.data)?cardRes.data:[];
+  if (!state.activeAccount && state.accounts.length) state.activeAccount = state.accounts[0].id;
+  if (state.activeAccount && !state.accounts.find(a=>a.id===state.activeAccount) && state.accounts.length)
+    state.activeAccount = state.accounts[0].id;
+  renderAccounts();
+  renderCards();
+  renderSummary();
+  if (state.activeAccount) await loadAccount(state.activeAccount);
+  else renderEmptyBalance();
+}
+
+function renderAccounts(){
+  const box = $("accts");
+  if (!state.accounts.length){ box.innerHTML = '<div class="empty">No accounts yet.</div>'; return; }
+  box.innerHTML = state.accounts.map(a=>{
+    const active = a.id===state.activeAccount ? " active" : "";
+    return '<button class="acct'+active+'" onclick="selectAccount('+a.id+')">'+
+      '<div class="l"><span class="ab">'+esc((a.label||"A").slice(0,1).toUpperCase())+'</span>'+esc(a.label||"Account")+'</div>'+
+      '<div class="b tnum">'+fmtCents(a.balance)+' <span style="font-size:12px;color:var(--muted);font-weight:600">'+esc(a.currency||"USDX")+'</span></div>'+
+      '<div class="id">Account #'+a.id+'</div></button>';
+  }).join("");
+  // transfer "from" dropdown
+  const sel = $("t_from");
+  sel.innerHTML = state.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.label||"Account")+' · #'+a.id+' · '+fmtCents(a.balance)+' USDX</option>').join("");
+  if (state.activeAccount) sel.value = state.activeAccount;
+}
+
+async function selectAccount(id){ state.activeAccount = id; renderAccounts(); await loadAccount(id); }
+
+async function loadAccount(id){
+  const acc = state.accounts.find(a=>a.id===id);
+  if (acc){
+    $("bal_label").textContent = (acc.label||"Account")+" · "+(acc.currency||"USDX");
+    $("bal_amt").textContent = fmtCents(acc.balance);
+    $("bal_id").textContent = acc.id;
+  }
+  const [stRes, txRes] = await Promise.all([
+    api("GET","/api/statements/"+id),
+    api("GET","/api/accounts/"+id+"/transactions")
+  ]);
+  if (stRes.ok && stRes.data){
+    $("bal_in").textContent = fmtCents(stRes.data.credits);
+    $("bal_out").textContent = fmtCents(stRes.data.debits);
+    $("bal_entries").textContent = stRes.data.entries!=null?stRes.data.entries:0;
+  }
+  renderTx(Array.isArray(txRes.data)?txRes.data:[]);
+}
+
+function renderEmptyBalance(){
+  $("bal_amt").textContent="0.00"; $("bal_id").textContent="—";
+  $("bal_in").textContent="0.00"; $("bal_out").textContent="0.00"; $("bal_entries").textContent="0";
+  renderTx([]);
+}
+
+function renderTx(txs){
+  $("tx_sub").textContent = txs.length ? (txs.length+" "+(txs.length===1?"entry":"entries")) : "";
+  const box = $("txlist");
+  if (!txs.length){
+    box.innerHTML = '<div class="empty"><div class="big">—</div>No activity on this account yet.<br>Send a transfer to get started.</div>';
+    return;
+  }
+  box.innerHTML = txs.map(t=>{
+    const pos = t.amount>=0;
+    const ic = pos?"in":"out";
+    const cp = t.counterparty||"Transaction";
+    const sub = (t.note?esc(t.note):"")+(t.kind?'<span class="tag-kind">'+esc(t.kind)+'</span>':'');
+    return '<div class="tx">'+
+      '<div class="ic '+ic+'">'+esc(cp.slice(0,2).toUpperCase())+'</div>'+
+      '<div><div class="nm">'+esc(cp)+'</div><div class="sb">'+sub+'</div></div>'+
+      '<div class="rt"><div class="vl '+(pos?"pos":"")+' tnum">'+(pos?"+":"−")+fmtCents(Math.abs(t.amount))+'</div>'+
+      '<div class="dt">'+esc(shortDate(t.created_at))+'</div></div></div>';
+  }).join("");
+}
+
+function renderCards(){
+  const box = $("cards-list");
+  if (!state.cards.length){
+    box.innerHTML = '<div class="empty"><div class="big">▭</div>No cards on this account yet.</div>';
+    return;
+  }
+  box.innerHTML = state.cards.map(c=>{
+    const active = (c.status||"active")==="active";
+    return '<div class="vcard">'+
+        '<div class="row1"><span style="font-size:12.5px;letter-spacing:.04em;color:#bfeae3">BRINDLE · VIRTUAL</span>'+
+          '<span class="st-dot'+(active?"":" inactive")+'"><i></i>'+esc(c.status||"active")+'</span></div>'+
+        '<div class="num">•••• •••• •••• '+esc(c.last4||"0000")+'</div>'+
+        '<div class="row2"><div><div class="limit-line">Spend limit · '+fmtCents(c.spend_limit)+' USDX</div></div><div class="chip"></div></div>'+
+      '</div>'+
+      '<label class="fl">New spend limit for card #'+c.id+'</label>'+
+      '<div style="display:flex;gap:10px">'+
+        '<div class="inp-money" style="flex:1"><span class="pfx">$</span><input class="inp tnum" id="cl_'+c.id+'" inputmode="decimal" placeholder="'+fmtCentsPlain(c.spend_limit)+'"></div>'+
+        '<button class="btn btn-primary" onclick="setLimit('+c.id+')">Update</button>'+
+      '</div>';
+  }).join("");
+}
+
+function renderSummary(){
+  const total = state.accounts.reduce((s,a)=>s+(Number(a.balance)||0),0);
+  $("sum_total").textContent = fmtCents(total)+" USDX";
+  $("sum_accts").textContent = state.accounts.length;
+  $("sum_cards").textContent = state.cards.length;
+}
+
+/* ---- actions ---- */
+async function transfer(e){
+  e.preventDefault();
+  const cents = toCents(v("t_amt"));
+  const to = parseInt(v("t_to"),10);
+  if (!isFinite(cents) || cents<=0){ toast("Enter an amount","Amount must be greater than zero.","err"); return false; }
+  if (!Number.isInteger(to)){ toast("Destination needed","Enter a destination account ID.","err"); return false; }
+  const res = await api("POST","/api/transfers",{from_account_id:+v("t_from"),to_account_id:to,amount:cents,note:v("t_note")});
+  if (res.ok){
+    toast("Transfer sent", fmtCents(cents)+" USDX to account #"+to+".");
+    $("t_amt").value=""; $("t_note").value="";
+    await refreshAll();
+  } else toast("Transfer failed", res.data.error || "Please try again.", "err");
+  return false;
+}
+
+async function search(e){
+  e.preventDefault();
+  const q = v("s_q");
+  const res = await api("GET","/api/transactions/search?q="+encodeURIComponent(q));
+  const box = $("search-results");
+  const txs = Array.isArray(res.data)?res.data:[];
+  if (!res.ok){ box.innerHTML = '<div class="empty">'+esc(res.data.error||"Search failed.")+'</div>'; return false; }
+  if (!txs.length){ box.innerHTML = '<div class="empty">No transactions match “'+esc(q)+'”.</div>'; return false; }
+  box.innerHTML = '<div class="txlist">'+txs.map(t=>{
+    const pos=t.amount>=0, cp=t.counterparty||"Transaction";
+    return '<div class="tx"><div class="ic '+(pos?"in":"out")+'">'+esc(cp.slice(0,2).toUpperCase())+'</div>'+
+      '<div><div class="nm">'+esc(cp)+'</div><div class="sb">'+esc(t.note||"")+'<span class="tag-kind">'+esc(t.kind||"")+'</span></div></div>'+
+      '<div class="rt"><div class="vl '+(pos?"pos":"")+' tnum">'+(pos?"+":"−")+fmtCents(Math.abs(t.amount))+'</div><div class="dt">'+esc(shortDate(t.created_at))+'</div></div></div>';
+  }).join("")+'</div>';
+  return false;
+}
+
+async function setLimit(id){
+  const cents = toCents(v("cl_"+id));
+  if (!isFinite(cents) || cents<0){ toast("Enter a limit","Limit must be zero or more.","err"); return; }
+  const res = await api("POST","/api/cards/"+id+"/limit",{spend_limit:cents});
+  if (res.ok){ toast("Limit updated","Card #"+id+" limit set to "+fmtCents(cents)+" USDX."); await refreshAll(); gotoTab("cards"); }
+  else toast("Update failed", res.data.error || "Please try again.", "err");
+}
+
+async function saveProfile(e){
+  e.preventDefault();
+  const body = {
+    display_name: v("pr_name"),
+    email: v("pr_email"),
+    kyc_tier: parseInt(v("pr_kyc"),10)||0,
+    daily_limit: toCents(v("pr_limit"))||0
+  };
+  const res = await api("POST","/api/profile",body);
+  if (res.ok){ state.user = res.data; renderUser(); toast("Profile saved","Your details were updated."); }
+  else toast("Save failed", res.data.error || "Please try again.", "err");
+  return false;
+}
+
+/* ---- hash routing ---- */
+function applyHash(){
+  const h = (location.hash||"").replace("#","");
+  if (["transfer","search","cards","profile"].includes(h)) gotoTab(h);
+}
+window.addEventListener("hashchange", ()=>{
+  const h=(location.hash||"").replace("#","");
+  if ($("view-auth").classList.contains("hidden")) applyHash();
+  else if (h==="signup") setAuthMode("signup"); else if (h==="login") setAuthMode("login");
+});
+
+/* ---- boot ---- */
+(async function boot(){
+  const h=(location.hash||"").replace("#","");
+  if (h==="signup") setAuthMode("signup"); else setAuthMode("login");
+  if (token){ await enterApp(); }
+})();
 </script>
 </body>
 </html>

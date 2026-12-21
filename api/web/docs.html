@@ -3,45 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a4a52'/%3E%3Cpath d='M11 25L16.5 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16.5 25L22 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M22 25L27 12' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Brindle — API documentation</title>
 <style>
-  body { font-family: -apple-system, system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px; color: #15232e; }
-  h1 { color: #0f3d5c; }
-  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
-  th, td { border: 1px solid #dde6ee; padding: 7px 10px; text-align: left; font-size: 14px; }
-  code { background: #e7eef4; padding: 1px 5px; border-radius: 4px; }
-  .muted { color: #5a6b78; }
+  :root{
+    color-scheme: light;
+    --bg:#f4f8fb;--surface:#ffffff;--surface-2:#f6f9fc;
+    --ink:#0b2230;--ink-soft:#33485a;--muted:#687d8e;--line:#e4ecf3;--line-2:#eef3f7;
+    --brand:#0a2a43;--accent:#0bb6a4;--accent-d:#079888;--accent-soft:#e3f7f3;
+    --shadow-sm:0 1px 2px rgba(10,34,48,.05);--shadow:0 1px 2px rgba(10,34,48,.04),0 10px 26px rgba(10,34,48,.07);
+    --radius:16px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-d)}
+  svg{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+  header.site{position:sticky;top:0;z-index:20;background:rgba(244,248,251,.86);backdrop-filter:saturate(1.4) blur(12px);
+    -webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+  .nav{max-width:880px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .mark{width:32px;height:32px}
+  .nav .r{display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;padding:9px 15px;border-radius:10px;
+    text-decoration:none;border:1px solid transparent;transition:box-shadow .16s,background .16s}
+  .btn-light{background:#fff;color:var(--brand);border-color:var(--line);box-shadow:var(--shadow-sm)}
+  .btn-light:hover{box-shadow:var(--shadow)}
+  .btn-primary{background:linear-gradient(180deg,#0e3a5c,#0a2a43);color:#fff;box-shadow:0 1px 2px rgba(10,34,48,.3),0 6px 16px rgba(10,34,48,.2)}
+
+  .hero{padding:46px 0 28px}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-d)}
+  h1{font-size:34px;letter-spacing:-.025em;margin:12px 0 10px}
+  .lead{color:var(--ink-soft);font-size:16.5px;max-width:60ch;margin:0}
+  .lead code,.note code,td code{background:var(--surface-2);border:1px solid var(--line);padding:1.5px 6px;border-radius:6px;
+    font-family:var(--mono);font-size:.86em;color:var(--ink)}
+
+  .callout{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft);border:1px solid #c6eee7;
+    border-radius:13px;padding:14px 16px;margin:22px 0;font-size:14px;color:#0a5146}
+  .callout .i{width:26px;height:26px;border-radius:8px;background:#fff;color:var(--accent-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .callout b{color:#07463c}
+
+  .section-title{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:34px 0 10px}
+
+  .tablecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+  table{border-collapse:collapse;width:100%}
+  thead th{background:var(--surface-2);text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+    padding:11px 16px;border-bottom:1px solid var(--line)}
+  tbody td{padding:12px 16px;border-bottom:1px solid var(--line-2);font-size:14px;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--surface-2)}
+  td.path code{background:transparent;border:0;padding:0;font-family:var(--mono);font-size:13.5px;color:var(--ink)}
+  .m{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:7px;min-width:48px;text-align:center}
+  .m.get{background:#e4f1fb;color:#1d6fb8}
+  .m.post{background:#e3f7f3;color:#079888}
+  .auth{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px}
+  .auth.none{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+  .auth.bearer{background:#eef4ff;color:#3858c9}
+  .auth.admin{background:#f3ecff;color:#6b43c9}
+  .purpose{color:var(--ink-soft)}
+
+  .note{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin:22px 0;font-size:14px;color:var(--ink-soft);box-shadow:var(--shadow-sm)}
+  .note h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
+  .kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .kv .k{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-family:var(--mono);font-size:13px}
+  .kv .k b{color:var(--accent-d)}
+
+  footer.site{border-top:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;margin-top:40px}
+  .footin{max-width:880px;margin:0 auto;padding:22px 24px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+  .footin .dis{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .footin .tag{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;font-size:11.5px;color:var(--ink-soft)}
+  .footin a{text-decoration:none;color:var(--muted)} .footin a:hover{color:var(--ink)}
+
+  @media(max-width:620px){
+    .wrap,.nav,.footin{padding-left:16px;padding-right:16px}
+    h1{font-size:27px}
+    .nav .r .btn:first-child{display:none}
+    thead th:nth-child(4),tbody td:nth-child(4){display:none}
+    tbody td,thead th{padding:10px 12px}
+  }
 </style>
 </head>
 <body>
-<h1>Brindle API documentation</h1>
-<p class="muted">Base path <code>/api</code>. All requests and responses are JSON. Authenticated
-endpoints require <code>Authorization: Bearer &lt;token&gt;</code> from signup or login.
-Machine-readable spec: <a href="/openapi.json">/openapi.json</a>.</p>
 
-<table>
-<tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
-<tr><td>POST</td><td>/api/signup</td><td>—</td><td>Open a new account</td></tr>
-<tr><td>POST</td><td>/api/login</td><td>—</td><td>Log in</td></tr>
-<tr><td>POST</td><td>/api/password/forgot</td><td>—</td><td>Request a reset token</td></tr>
-<tr><td>POST</td><td>/api/password/reset</td><td>—</td><td>Reset with a token</td></tr>
-<tr><td>GET</td><td>/api/me</td><td>Bearer</td><td>Current user</td></tr>
-<tr><td>POST</td><td>/api/profile</td><td>Bearer</td><td>Update profile</td></tr>
-<tr><td>GET</td><td>/api/accounts</td><td>Bearer</td><td>List your accounts</td></tr>
-<tr><td>GET</td><td>/api/accounts/{id}</td><td>Bearer</td><td>Account detail</td></tr>
-<tr><td>GET</td><td>/api/accounts/{id}/transactions</td><td>Bearer</td><td>Account transactions</td></tr>
-<tr><td>GET</td><td>/api/statements/{id}</td><td>Bearer</td><td>Statement summary</td></tr>
-<tr><td>GET</td><td>/api/transactions/search?q=</td><td>Bearer</td><td>Search your transactions</td></tr>
-<tr><td>POST</td><td>/api/transfers</td><td>Bearer</td><td>Transfer funds</td></tr>
-<tr><td>GET</td><td>/api/cards</td><td>Bearer</td><td>List your cards</td></tr>
-<tr><td>GET</td><td>/api/cards/{id}</td><td>Bearer</td><td>Card detail</td></tr>
-<tr><td>POST</td><td>/api/cards/{id}/limit</td><td>Bearer</td><td>Set spend limit</td></tr>
-<tr><td>GET</td><td>/api/admin/users</td><td>Admin</td><td>List all users</td></tr>
-<tr><td>POST</td><td>/api/admin/accounts/{id}/credit</td><td>Admin</td><td>Credit/debit an account</td></tr>
-</table>
+<header class="site">
+  <div class="nav">
+    <a class="brand" href="/">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c6b3"/><stop offset="1" stop-color="#0a4a52"/></linearGradient></defs>
+        <rect width="36" height="36" rx="10" fill="url(#lg)"/>
+        <path d="M11 25 L16.5 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+        <path d="M16.5 25 L22 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+        <path d="M22 25 L27 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+      </svg> Brindle
+    </a>
+    <div class="r">
+      <a class="btn btn-light" href="/openapi.json">openapi.json</a>
+      <a class="btn btn-primary" href="/app.html">Open the app</a>
+    </div>
+  </div>
+</header>
 
-<p class="muted">Demo logins (public test fixtures): <code>alice@brindle.test</code> / <code>alice-demo-pw</code>,
-and the operations account <code>admin@brindle.test</code> / <code>admin-demo-pw</code>. Amounts are in
-USDX cents.</p>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Developer reference</span>
+    <h1>Brindle API documentation</h1>
+    <p class="lead">Base path <code>/api</code>. All requests and responses are JSON. Authenticated
+       endpoints require <code>Authorization: Bearer &lt;token&gt;</code> from signup or login.
+       Machine-readable spec: <a href="/openapi.json">/openapi.json</a>.</p>
+
+    <div class="callout">
+      <span class="i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></span>
+      <div><b>Getting started.</b> Call <code>POST /api/signup</code> or <code>POST /api/login</code> to receive a
+        bearer token, then pass it as <code>Authorization: Bearer &lt;token&gt;</code> on every authenticated request.
+        Amounts are expressed in USDX cents (integers).</div>
+    </div>
+  </section>
+
+  <div class="section-title">Endpoints</div>
+  <div class="tablecard">
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/signup</code></td><td><span class="auth none">—</span></td><td class="purpose">Open a new account</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/login</code></td><td><span class="auth none">—</span></td><td class="purpose">Log in</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/password/forgot</code></td><td><span class="auth none">—</span></td><td class="purpose">Request a reset token</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/password/reset</code></td><td><span class="auth none">—</span></td><td class="purpose">Reset with a token</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/me</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Current user</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/profile</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Update profile</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/accounts</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">List your accounts</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/accounts/{id}</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Account detail</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/accounts/{id}/transactions</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Account transactions</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/statements/{id}</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Statement summary</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/transactions/search?q=</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Search your transactions</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/transfers</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Transfer funds</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/cards</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">List your cards</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/cards/{id}</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Card detail</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/cards/{id}/limit</code></td><td><span class="auth bearer">Bearer</span></td><td class="purpose">Set spend limit</td></tr>
+        <tr><td><span class="m get">GET</span></td><td class="path"><code>/api/admin/users</code></td><td><span class="auth admin">Admin</span></td><td class="purpose">List all users</td></tr>
+        <tr><td><span class="m post">POST</span></td><td class="path"><code>/api/admin/accounts/{id}/credit</code></td><td><span class="auth admin">Admin</span></td><td class="purpose">Credit/debit an account</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <h4>Demo logins (public test fixtures)</h4>
+    <div>These seeded accounts exist for the demo and reset whenever the server restarts. Amounts are in USDX cents.</div>
+    <div class="kv">
+      <span class="k"><b>alice@brindle.test</b> / alice-demo-pw</span>
+      <span class="k"><b>admin@brindle.test</b> / admin-demo-pw</span>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="footin">
+    <div class="dis"><span class="tag">Demo</span> Brindle is a fictional company used for security-testing demos. Not a real financial institution.</div>
+    <div><a href="/">Home</a> · <a href="/app.html">App</a> · <a href="/openapi.json">OpenAPI</a></div>
+  </div>
+</footer>
+
 </body>
 </html>
